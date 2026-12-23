@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Address - FurnishFusion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">FurnishFusion</a>
+    <nav class="site-nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('index') }}#products">Products</a>
+        <a href="{{ url_for('cart') }}">Cart<span class="cart-badge">{{ cart_count }}</span></a>
+        <a href="{{ url_for('my_orders') }}">My Orders</a>
+        <a href="{{ url_for('address') }}">Address</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+            <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+<main class="page-container" style="max-width: 680px;">
+    <div class="card">
+        <h1 style="color: var(--ff-brown); margin-bottom: 6px;">Delivery Address</h1>
+        <p style="color: var(--ff-muted); margin-bottom: 22px;">
+            Save your delivery address so checkout is faster next time.
+        </p>
+
+        <form action="{{ url_for('address') }}" method="POST">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="full_name">Full Name *</label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        placeholder="Enter full name"
+                        value="{{ saved_address.full_name if saved_address else (current_user.name if current_user.auth_type == 'email' else '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Mobile Number (10 digits) *</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="10-digit mobile number"
+                        pattern="[0-9]{10}"
+                        maxlength="10"
+                        value="{{ saved_address.phone if saved_address else default_phone }}"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="street">House No., Building, Street / Area *</label>
+                <textarea
+                    id="street"
+                    name="street"
+                    rows="2"
+                    placeholder="Flat / House No., Street name, Locality"
+                    required
+                >{{ saved_address.street if saved_address else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="landmark">Landmark (Optional)</label>
+                <input
+                    type="text"
+                    id="landmark"
+                    name="landmark"
+                    placeholder="Near park, temple, main road, etc."
+                    value="{{ saved_address.landmark if saved_address else '' }}"
+                >
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="city">City *</label>
+                    <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        placeholder="Enter city"
+                        value="{{ saved_address.city if saved_address else '' }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="state">State *</label>
+                    <input
+                        type="text"
+                        id="state"
+                        name="state"
+                        placeholder="Enter state"
+                        value="{{ saved_address.state if saved_address else '' }}"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group" style="max-width: 240px;">
+                <label for="pincode">PIN Code (6 digits) *</label>
+                <input
+                    type="text"
+                    id="pincode"
+                    name="pincode"
+                    placeholder="e.g. 560001"
+                    pattern="[0-9]{6}"
+                    maxlength="6"
+                    value="{{ saved_address.pincode if saved_address else '' }}"
+                    required
+                >
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+                <button type="submit" class="btn btn-green">Save Address</button>
+                <a href="{{ url_for('checkout') }}" class="btn btn-secondary">Go to Checkout</a>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <p>© 2026 FurnishFusion</p>
+</footer>
+
+</body>
+</html>

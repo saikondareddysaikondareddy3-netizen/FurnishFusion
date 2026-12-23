@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurnishFusion — Considered Furniture for Modern Homes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <button class="brand" data-view="home">FurnishFusion<span class="brand-dot">.</span></button>
+    <nav class="site-nav">
+        <button class="nav-btn active" data-view="home">Collection</button>
+        <button class="nav-btn" data-view="cart">Cart<span class="cart-badge" id="navCartCount">0</span></button>
+        <button class="nav-btn" data-view="orders">Orders</button>
+        <button class="nav-btn" data-view="address">Address</button>
+        <button class="nav-btn" id="navAuthBtn" data-view="login">Sign in</button>
+        <button class="nav-btn hidden" id="navLogoutBtn">Sign out</button>
+    </nav>
+</header>
+
+<div class="proto-strip">
+    <span id="userBanner">Preview store &middot; Demo sign-in available on the Sign in page</span>
+    <button class="link-subtle" id="resetDemoBtn">Reset data</button>
+</div>
+
+<main>
+    <!-- HOME / COLLECTION VIEW -->
+    <section id="view-home">
+        <div class="hero">
+            <div class="hero-eyebrow">Living &middot; Dining &middot; Bedroom</div>
+            <h1>Quiet, lasting furniture made for everyday living.</h1>
+            <p>Explore 50 thoughtfully designed pieces across eight rooms — add to your cart, buy directly, and track every order in one calm place.</p>
+            <button class="btn" id="shopNowBtn">Browse collection</button>
+        </div>
+
+        <div class="container" id="productsSection">
+            <div class="collection-head">
+                <div>
+                    <h2>The collection</h2>
+                    <p class="muted" id="filterCount"></p>
+                </div>
+                <div class="filter-bar">
+                    <input type="text" id="searchInput" placeholder="Search furniture...">
+                    <select id="categorySelect" aria-label="Category filter"></select>
+                </div>
+            </div>
+
+            <div class="product-grid" id="productGrid"></div>
+
+            <div style="text-align:center; margin-top:32px;" id="loadMoreWrap">
+                <button class="btn btn-secondary" id="loadMoreBtn">Load more</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOGIN / REGISTER VIEW -->
+    <section id="view-login" class="hidden">
+        <div class="auth-wrap">
+            <div class="auth-card">
+                <h1 class="auth-title" id="authTitle">Sign in to FurnishFusion</h1>
+                <p class="auth-sub" id="authSubtitle">
+                    Use the sample account below or enter your own email.
+                </p>
+
+                <!-- Sample Demo Account Box -->
+                <div class="demo-cred-box">
+                    <div class="demo-cred-head">
+                        <span class="demo-cred-title">Demo account</span>
+                        <span class="pill">Ready to try</span>
+                    </div>
+                    <div class="demo-cred-row">
+                        <span>Email</span>
+                        <code>demo@furnishfusion.com</code>
+                    </div>
+                    <div class="demo-cred-row">
+                        <span>Password</span>
+                        <code>demo123</code>
+                    </div>
+                    <button type="button" class="btn btn-green" id="fillDemoBtn" style="width:100%;">
+                        Continue with demo account
+                    </button>
+                </div>
+
+                <div class="auth-divider">or sign in with email</div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="name@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn" style="width:100%;">Sign in</button>
+                </form>
+
+                <form id="registerForm" class="hidden">
+                    <div class="form-group">
+                        <label for="regName">Full name</label>
+                        <input type="text" id="regName" placeholder="Your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" placeholder="name@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" minlength="6" placeholder="At least 6 characters" required>
+                    </div>
+                    <button type="submit" class="btn" style="width:100%;">Create account</button>
+                </form>
+
+                <p class="muted" style="text-align:center; margin-top:20px;">
+                    <span id="authToggleText">New to FurnishFusion?</span>
+                    <button type="button" class="link-subtle" id="authToggleBtn" style="color:var(--ink); font-weight:500;">Create an account</button>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CART VIEW -->
+    <section id="view-cart" class="hidden">
+        <div class="container" style="max-width:860px;">
+            <div class="card">
+                <h2 style="font-size:26px; font-weight:400; margin-bottom:12px;">Your cart</h2>
+                <div id="cartContent"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADDRESS VIEW -->
+    <section id="view-address" class="hidden">
+        <div class="container" style="max-width:640px;">
+            <div class="card">
+                <h2 style="font-size:26px; font-weight:400; margin-bottom:6px;">Delivery address</h2>
+                <p class="muted" style="margin-bottom:22px;">Saved in your browser for faster checkout.</p>
+                <form id="addressForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="addrName">Full name</label>
+                            <input type="text" id="addrName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addrPhone">Mobile number</label>
+                            <input type="tel" id="addrPhone" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="addrStreet">Street address</label>
+                        <textarea id="addrStreet" rows="2" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="addrLandmark">Landmark <span class="muted">(optional)</span></label>
+                        <input type="text" id="addrLandmark">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="addrCity">City</label>
+                            <input type="text" id="addrCity" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addrState">State</label>
+                            <input type="text" id="addrState" required>
+                        </div>
+                    </div>
+                    <div class="form-group" style="max-width:200px;">
+                        <label for="addrPin">PIN code</label>
+                        <input type="text" id="addrPin" pattern="[0-9]{6}" maxlength="6" placeholder="6 digits" required>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                        <button type="submit" class="btn btn-green">Save address</button>
+                        <button type="button" class="btn btn-secondary" data-view="home">Back to collection</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHECKOUT VIEW -->
+    <section id="view-checkout" class="hidden">
+        <div class="container">
+            <h1 style="font-size:30px; font-weight:400; margin-bottom:20px;">
+                Checkout
+                <span class="pill pill-warn hidden" id="buyNowBadge" style="vertical-align:middle; margin-left:8px;">Express buy &middot; cart untouched</span>
+            </h1>
+            <div class="two-col">
+                <div class="card">
+                    <h2 style="font-size:21px; margin-bottom:16px;">Delivery details</h2>
+                    <form id="checkoutForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="coName">Full name</label>
+                                <input type="text" id="coName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="coPhone">Mobile number</label>
+                                <input type="tel" id="coPhone" pattern="[0-9]{10}" maxlength="10" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="coStreet">Street address</label>
+                            <textarea id="coStreet" rows="2" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="coLandmark">Landmark <span class="muted">(optional)</span></label>
+                            <input type="text" id="coLandmark">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="coCity">City</label>
+                                <input type="text" id="coCity" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="coState">State</label>
+                                <input type="text" id="coState" required>
+                            </div>
+                        </div>
+                        <div class="form-group" style="max-width:200px;">
+                            <label for="coPin">PIN code</label>
+                            <input type="text" id="coPin" pattern="[0-9]{6}" maxlength="6" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment method</label>
+                            <label style="font-weight:normal; display:flex; align-items:center; gap:9px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; margin-top:6px; cursor:pointer;">
+                                <input type="radio" name="coPayment" value="Cash on Delivery" checked style="width:auto;">
+                                Cash on delivery
+                            </label>
+                            <label style="font-weight:normal; display:flex; align-items:center; gap:9px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; margin-top:8px; cursor:pointer;">
+                                <input type="radio" name="coPayment" value="UPI on Delivery" style="width:auto;">
+                                UPI on delivery
+                            </label>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+                            <button type="submit" class="btn btn-green" id="placeOrderBtn">Place order</button>
+                            <button type="button" class="btn btn-secondary" data-view="home">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 style="font-size:21px; margin-bottom:10px;">Order summary</h2>
+                    <div id="checkoutSummary"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ORDER CONFIRMATION VIEW -->
+    <section id="view-confirm" class="hidden">
+        <div class="container" style="max-width:780px;">
+            <div class="card" id="confirmContent"></div>
+        </div>
+    </section>
+
+    <!-- MY ORDERS VIEW -->
+    <section id="view-orders" class="hidden">
+        <div class="container" style="max-width:880px;">
+            <h1 style="font-size:30px; font-weight:400; margin-bottom:20px;">Orders</h1>
+            <div id="ordersList"></div>
+
+            <div class="card" style="margin-top:28px;">
+                <h2 style="font-size:20px; margin-bottom:4px;">Order updates</h2>
+                <p class="muted" style="margin-bottom:14px;">Recent activity saved for this session.</p>
+                <div id="notifList"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- PRODUCT DETAILS MODAL -->
+<div class="modal-backdrop hidden" id="productModal">
+    <div class="modal-card">
+        <button class="modal-close" id="closeModalBtn" aria-label="Close">&times;</button>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<div class="toast-holder" id="toastHolder"></div>
+
+<footer class="site-footer">
+    &copy; 2026 FurnishFusion &middot; Interactive preview &middot; Data is stored locally in your browser
+</footer>
+
+<script src="products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

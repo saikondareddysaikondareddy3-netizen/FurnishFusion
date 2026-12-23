@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Login - FurnishFusion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #24352b, #71816d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .login-box {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 34px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+        .step-badge {
+            display: inline-block;
+            background: #e8d8c5;
+            color: #49372d;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            color: #24352b;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .verified-pill {
+            background: #e6f4ea;
+            color: #1e6b3a;
+            border: 1px solid #b7e1c4;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        .flash-msg {
+            padding: 10px 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .flash-error {
+            background: #fdecea;
+            color: #9e2a2b;
+            border: 1px solid #f5c2c0;
+        }
+        .flash-success {
+            background: #e6f4ea;
+            color: #1e6b3a;
+            border: 1px solid #b7e1c4;
+        }
+        .flash-info {
+            background: #eef3f8;
+            color: #24476b;
+            border: 1px solid #c5d9ec;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 9px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            background: #24352b;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #3d5748;
+        }
+        .links {
+            margin-top: 16px;
+            font-size: 14px;
+            color: #555;
+        }
+        .links a {
+            color: #24352b;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1>FurnishFusion</h1>
+        <p class="subtitle">Welcome back! Please login with your email and password.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="{{ url_for('email_login') }}" method="POST">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+            <input type="email" name="email" placeholder="Enter Email Address" required>
+            <input type="password" name="password" placeholder="Enter Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <p class="links">
+            New to FurnishFusion?
+            <a href="{{ url_for('register', next=next_url) if next_url else url_for('register') }}">Create Account</a>
+        </p>
+        <p class="links">
+            <a href="{{ url_for('index') }}">Browse Furniture</a>
+        </p>
+    </div>
+</body>
+</html>

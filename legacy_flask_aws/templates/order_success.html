@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful - FurnishFusion</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .success-box {
+            background: white;
+            max-width: 600px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: green;
+        }
+
+        a {
+            display: inline-block;
+            background: #24352b;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="success-box">
+        <h1>✓ Order Placed Successfully!</h1>
+        <h2>Thank You for Shopping with FurnishFusion!</h2>
+
+        <h3>Order Summary</h3>
+
+        {% for item in cart_items %}
+            <p>{{ item.name }} - ₹{{ item.price }} × {{ item.quantity }}</p>
+        {% endfor %}
+
+        <h2>Total Amount: ₹{{ total }}</h2>
+
+        <a href="{{ url_for('index') }}">Continue Shopping</a>
+    </div>
+</body>
+</html>

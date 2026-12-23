@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurnishFusion - Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: #e8d8c5;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            color: #49372d;
+        }
+
+        .hero p {
+            margin: 14px auto;
+            max-width: 620px;
+        }
+
+        .hero button,
+        .product button {
+            padding: 11px 18px;
+            background: #49372d;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .hero button:hover,
+        .product button:hover {
+            background: #35271f;
+        }
+
+        .products {
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        .product-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .product {
+            background: white;
+            padding: 20px;
+            width: 280px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product:hover {
+            transform: translateY(-6px);
+        }
+
+        .img-wrap {
+            position: relative;
+            display: block;
+        }
+
+        .product img {
+            width: 100%;
+            height: 185px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .photo-count {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.65);
+            color: white;
+            font-size: 12px;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .product h3 {
+            margin-top: 10px;
+            color: #49372d;
+        }
+
+        .product h3 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .product .price {
+            margin: 8px 0;
+            font-weight: bold;
+            font-size: 18px;
+            color: #24352b;
+        }
+
+        .product .description {
+            font-size: 14px;
+            font-weight: normal;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 14px;
+            flex-grow: 1;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .product-actions .details-link {
+            padding: 11px 14px;
+            background: #e8d8c5;
+            color: #35271f;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .product-actions .details-link:hover {
+            background: #dcc6ad;
+        }
+
+        .welcome-strip {
+            text-align: center;
+            padding: 10px 20px;
+            background: #fff9f0;
+            border-bottom: 1px solid #eadcc9;
+            font-size: 14px;
+            color: #49372d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">FurnishFusion</a>
+    <nav class="site-nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="#products">Products</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a href="{{ url_for('cart') }}">Cart<span class="cart-badge">{{ cart_count }}</span></a>
+        <a href="{{ url_for('my_orders') }}">My Orders</a>
+        {% if current_user %}
+            <a href="{{ url_for('address') }}">Address</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div class="welcome-strip">
+    {% if current_user %}
+        <span>Welcome back, <strong>{{ current_user.name }}</strong>
+        {% if current_user.phone %}({{ current_user.phone }}){% endif %}</span>
+    {% endif %}
+    {% if app_mode == 'aws' %}
+        <span class="mode-badge mode-aws" title="{{ app_mode_reason }}">AWS Mode: DynamoDB + S3 + SNS ({{ aws_region }})</span>
+    {% else %}
+        <span class="mode-badge mode-local" title="{{ app_mode_reason }}">Local Demo Mode (50 Items &bull; instance/demo_data.json)</span>
+    {% endif %}
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+            <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+<section class="hero">
+    <h1>Welcome to FurnishFusion</h1>
+    <p>Make Your Home Beautiful With Handcrafted Furniture — powered by Flask, Amazon DynamoDB, SNS, IAM &amp; EC2.</p>
+    <button onclick="location.href='#products'">Shop Now</button>
+</section>
+
+<section class="products" id="products">
+    <h2>Our Furniture Collection</h2>
+
+    <div class="filter-bar">
+        <input
+            type="text"
+            id="productSearchInput"
+            placeholder="Search sofa, chair, table, bed, wood..."
+            value="{{ search_query or '' }}"
+            aria-label="Search furniture"
+        >
+        <select id="productCategorySelect" aria-label="Filter by category">
+            <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <p id="filterStatus" style="font-size: 13px; color: #6c625b; margin-top: 8px;">
+        Showing {{ products|length }} furniture item{% if products|length != 1 %}s{% endif %}
+    </p>
+
+    <div class="product-list" id="productList">
+        {% for product_id, product in products.items() %}
+        <div class="product{% if loop.index > 12 %} product-hidden{% endif %}" {% if loop.index > 12 %}style="display:none;"{% endif %}>
+            <a class="img-wrap" href="{{ url_for('product_details', product_id=product_id) }}">
+                <img src="{{ product.images[0] }}" alt="{{ product.name }}" loading="lazy">
+                <span class="photo-count">{{ product.images|length }} Photos</span>
+            </a>
+
+            <span class="cat-pill">{{ product.category }}</span>
+
+            <h3>
+                <a href="{{ url_for('product_details', product_id=product_id) }}">
+                    {{ product.name }}
+                </a>
+            </h3>
+
+            <p class="price">₹{{ "{:,}".format(product.price) }}</p>
+            <p class="description">{{ product.description }}</p>
+
+            <div class="product-actions" style="flex-wrap: wrap;">
+                <a class="details-link" href="{{ url_for('product_details', product_id=product_id) }}">Details</a>
+                <form action="{{ url_for('add_to_cart') }}" method="POST">
+                    <input type="hidden" name="product_id" value="{{ product_id }}">
+                    <button type="submit">Add to Cart</button>
+                </form>
+                <form action="{{ url_for('buy_now') }}" method="POST">
+                    <input type="hidden" name="product_id" value="{{ product_id }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" style="background:#24352b;">Buy Now</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if products|length > 12 %}
+    <div style="margin-top: 28px;" id="loadMoreWrap">
+        <button type="button" id="loadMoreBtn" class="btn btn-secondary">
+            Load More Furniture ({{ products|length - 12 }} remaining)
+        </button>
+    </div>
+    {% endif %}
+</section>
+
+<section class="products" id="about">
+    <h2>About FurnishFusion</h2>
+    <p>We provide beautiful and comfortable furniture for your home, backed by cloud-ready order tracking and instant notifications.</p>
+</section>
+
+<footer class="site-footer" id="contact">
+    <p>Contact: FurnishFusion</p>
+    <p>© 2026 FurnishFusion &bull; Flask + Boto3 + Amazon DynamoDB + SNS + IAM + EC2</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

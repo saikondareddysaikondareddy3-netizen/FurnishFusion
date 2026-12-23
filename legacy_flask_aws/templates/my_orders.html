@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - FurnishFusion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--ff-border);
+            margin-bottom: 14px;
+        }
+
+        .order-meta {
+            font-size: 13px;
+            color: var(--ff-muted);
+        }
+
+        .order-items-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .order-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .order-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .order-item-left img {
+            width: 56px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .order-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 12px;
+            margin-top: 14px;
+            border-top: 1px solid var(--ff-border);
+        }
+
+        .order-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--ff-border);
+        }
+
+        .order-controls select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 13px;
+        }
+
+        .empty-orders {
+            text-align: center;
+            padding: 46px 20px;
+            color: var(--ff-muted);
+        }
+
+        .notif-section {
+            margin-top: 32px;
+        }
+
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">FurnishFusion</a>
+    <nav class="site-nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('index') }}#products">Products</a>
+        <a href="{{ url_for('cart') }}">Cart<span class="cart-badge">{{ cart_count }}</span></a>
+        <a href="{{ url_for('my_orders') }}">My Orders</a>
+        <a href="{{ url_for('address') }}">Address</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+            <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+<main class="page-container" style="max-width: 900px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+        <h1 style="color: var(--ff-brown);">My Orders</h1>
+        {% if app_mode == 'aws' %}
+            <span class="mode-badge mode-aws">Amazon DynamoDB + SNS</span>
+        {% else %}
+            <span class="mode-badge mode-local">Local Demo Mode (SNS Simulated)</span>
+        {% endif %}
+    </div>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card" id="orderCard-{{ order.order_id }}">
+            <div class="order-top">
+                <div>
+                    <strong>Order ID: {{ order.order_id }}</strong>
+                    <div class="order-meta">Placed on {{ order.created_at }} &bull; {{ order.payment_method }}</div>
+                </div>
+                <span class="status-badge status-{{ order.status|lower }}" id="orderBadge-{{ order.order_id }}">{{ order.status }}</span>
+            </div>
+
+            <div class="order-items-preview">
+                {% for item in order.order_items %}
+                <div class="order-item-row">
+                    <div class="order-item-left">
+                        {% if item.image %}
+                            <img src="{{ item.image }}" alt="{{ item.product_name }}">
+                        {% endif %}
+                        <div>
+                            <strong>{{ item.product_name }}</strong>
+                            <div class="order-meta">₹{{ "{:,}".format(item.price) }} × {{ item.quantity }}</div>
+                        </div>
+                    </div>
+                    <strong>₹{{ "{:,}".format(item.price * item.quantity) }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="order-bottom">
+                <div class="order-meta">
+                    Deliver to: <strong>{{ order.customer_name }}</strong>, {{ order.city }}, {{ order.state }} - {{ order.pincode }}
+                </div>
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <strong style="font-size: 17px; color: var(--ff-green);">
+                        Total: ₹{{ "{:,}".format(order.total_amount) }}
+                    </strong>
+                    <a href="{{ url_for('order_confirmation', order_id=order.order_id) }}" class="btn btn-sm">
+                        View Details
+                    </a>
+                </div>
+            </div>
+
+            <!-- Interactive Order CRUD + SNS Notification Trigger -->
+            <div class="order-controls">
+                <span class="order-meta">Update Status (sends SNS alert):</span>
+                <select id="statusSelect-{{ order.order_id }}" aria-label="Order status">
+                    {% for st in allowed_statuses %}
+                        <option value="{{ st }}" {% if st == order.status %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+                <button type="button" class="btn btn-sm btn-green update-status-btn" data-order-id="{{ order.order_id }}">
+                    Update Status
+                </button>
+                <button type="button" class="btn btn-sm btn-danger cancel-order-btn" data-order-id="{{ order.order_id }}">
+                    Cancel &amp; Remove
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card empty-orders">
+            <h2 style="color: var(--ff-brown); margin-bottom: 10px;">No Orders Yet</h2>
+            <p style="margin-bottom: 18px;">Once you place an order, you can track its details and SNS updates here.</p>
+            <a href="{{ url_for('index') }}" class="btn">Start Shopping</a>
+        </div>
+    {% endif %}
+
+    <!-- Amazon SNS Notification History Panel -->
+    <section class="card notif-section">
+        <div class="notif-header">
+            <div>
+                <h2 style="color: var(--ff-brown);">Order Notifications (Amazon SNS)</h2>
+                <p class="order-meta">Real SNS publishes in AWS mode; simulated and persisted locally in demo mode.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshNotificationsBtn">Refresh Alerts</button>
+        </div>
+
+        <div id="notificationsList">
+            {% if notifications %}
+                {% for n in notifications %}
+                <div class="notif-item">
+                    <div class="notif-top">
+                        <strong>{{ n.subject }}</strong>
+                        <span class="status-badge {% if n.delivery_status != 'published_to_sns' %}status-local{% endif %}">
+                            {% if n.mode == 'aws' %}Amazon SNS{% else %}Local SNS Simulation{% endif %}
+                        </span>
+                    </div>
+                    <p>{{ n.message }}</p>
+                    <div class="order-meta">
+                        {{ n.event_type }} &bull; {{ n.created_at }}
+                        {% if n.aws_message_id %}&bull; MessageId: {{ n.aws_message_id }}{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="order-meta">No notifications logged yet.</p>
+            {% endif %}
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>© 2026 FurnishFusion</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

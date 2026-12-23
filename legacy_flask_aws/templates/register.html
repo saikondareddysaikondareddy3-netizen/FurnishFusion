@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurnishFusion - Register</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #263b36;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 35px;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 15px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .flash-msg {
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .flash-error {
+            background: #fdecea;
+            color: #9e2a2b;
+            border: 1px solid #f5c2c0;
+        }
+        .flash-success {
+            background: #e6f4ea;
+            color: #1e6b3a;
+            border: 1px solid #b7e1c4;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #263b36;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+        button:hover {
+            background: #3d5a53;
+        }
+        .links {
+            margin-top: 16px;
+            font-size: 14px;
+            color: #555;
+        }
+        .links a {
+            color: #263b36;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FurnishFusion</h1>
+        <h3>Create Account</h3>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="{{ url_for('register') }}" method="POST">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+            <input type="text" name="username" placeholder="Enter Full Name" required>
+            <input type="email" name="email" placeholder="Enter Email" required>
+            <input type="password" name="password" placeholder="Create Password (min 6 characters)" minlength="6" required>
+            <button type="submit">Register &amp; Continue</button>
+        </form>
+
+        <p class="links">Already have an account?
+            <a href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">Login</a>
+        </p>
+        <p class="links">
+            <a href="{{ url_for('index') }}">Browse Furniture</a>
+        </p>
+    </div>
+</body>
+</html>

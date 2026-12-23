@@ -1,0 +1,350 @@
+/* Shared styles for FurnishFusion pages */
+
+:root {
+    --ff-brown: #49372d;
+    --ff-brown-dark: #35271f;
+    --ff-cream: #f5f2ed;
+    --ff-sand: #e8d8c5;
+    --ff-gold: #f5c98b;
+    --ff-green: #24352b;
+    --ff-green-hover: #3c5446;
+    --ff-text: #2e2520;
+    --ff-muted: #6c625b;
+    --ff-border: #dfd6cc;
+    --ff-white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--ff-cream);
+    color: var(--ff-text);
+    line-height: 1.5;
+}
+
+/* Header & Navigation */
+.site-header {
+    background: var(--ff-brown);
+    color: var(--ff-white);
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.site-header .brand {
+    color: var(--ff-gold);
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.site-nav a {
+    color: var(--ff-white);
+    text-decoration: none;
+    font-size: 15px;
+    transition: opacity 0.2s;
+}
+
+.site-nav a:hover {
+    color: var(--ff-gold);
+}
+
+.cart-badge {
+    background: var(--ff-gold);
+    color: var(--ff-brown-dark);
+    font-size: 12px;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 4px;
+}
+
+/* Flash messages */
+.flash-container {
+    max-width: 1000px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+}
+
+.flash-msg {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.flash-success {
+    background: #e6f4ea;
+    color: #1e6b3a;
+    border: 1px solid #b7e1c4;
+}
+
+.flash-error {
+    background: #fdecea;
+    color: #9e2a2b;
+    border: 1px solid #f5c2c0;
+}
+
+.flash-info {
+    background: #eef3f8;
+    color: #24476b;
+    border: 1px solid #c5d9ec;
+}
+
+/* Page containers */
+.page-container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: var(--ff-white);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 11px 20px;
+    background: var(--ff-brown);
+    color: var(--ff-white);
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background: var(--ff-brown-dark);
+}
+
+.btn-secondary {
+    background: var(--ff-sand);
+    color: var(--ff-brown-dark);
+}
+
+.btn-secondary:hover {
+    background: #dcc6ad;
+}
+
+.btn-green {
+    background: var(--ff-green);
+    color: var(--ff-white);
+}
+
+.btn-green:hover {
+    background: var(--ff-green-hover);
+}
+
+.btn-danger {
+    background: #a63434;
+    color: var(--ff-white);
+}
+
+.btn-danger:hover {
+    background: #882828;
+}
+
+.btn-sm {
+    padding: 7px 13px;
+    font-size: 13px;
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--ff-brown-dark);
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--ff-brown);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 680px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .site-header {
+        padding: 14px 18px;
+    }
+}
+
+/* Status badge */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: bold;
+    background: #e6f4ea;
+    color: #1e6b3a;
+}
+
+.status-local {
+    background: #eef3f8;
+    color: #24476b;
+}
+
+.status-cancelled {
+    background: #fdecea;
+    color: #9e2a2b;
+}
+
+.status-packed,
+.status-shipped {
+    background: #fff4e5;
+    color: #8a5300;
+}
+
+.mode-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.mode-aws {
+    background: #ff9900;
+    color: #1a1a1a;
+}
+
+.mode-local {
+    background: #e8d8c5;
+    color: #35271f;
+}
+
+.cat-pill {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 2px 10px;
+    background: #f3ece3;
+    color: var(--ff-brown);
+    font-size: 12px;
+    border-radius: 999px;
+    align-self: center;
+}
+
+.filter-bar {
+    max-width: 760px;
+    margin: 20px auto 0;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.filter-bar input,
+.filter-bar select {
+    padding: 10px 14px;
+    border: 1px solid #cbbda9;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.filter-bar input {
+    flex: 1 1 260px;
+}
+
+/* Toast notifications */
+.toast-holder {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    transition: opacity 0.25s;
+}
+
+.toast-success { background: #1e6b3a; }
+.toast-error { background: #9e2a2b; }
+.toast-info { background: #24476b; }
+
+/* Notification log items */
+.notif-item {
+    background: var(--ff-cream);
+    border-left: 4px solid var(--ff-brown);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.notif-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+/* Footer */
+.site-footer {
+    background: var(--ff-brown);
+    color: var(--ff-white);
+    text-align: center;
+    padding: 20px;
+    margin-top: 48px;
+}

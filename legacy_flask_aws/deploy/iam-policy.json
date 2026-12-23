@@ -1,0 +1,56 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "FurnishFusionDynamoDBLeastPrivilege",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-south-1:<ACCOUNT_ID>:table/FurnishFusionUsers",
+        "arn:aws:dynamodb:ap-south-1:<ACCOUNT_ID>:table/FurnishFusionProducts",
+        "arn:aws:dynamodb:ap-south-1:<ACCOUNT_ID>:table/FurnishFusionAddresses",
+        "arn:aws:dynamodb:ap-south-1:<ACCOUNT_ID>:table/FurnishFusionOrders",
+        "arn:aws:dynamodb:ap-south-1:<ACCOUNT_ID>:table/FurnishFusionNotifications"
+      ]
+    },
+    {
+      "Sid": "FurnishFusionSNSPublishOnly",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": "arn:aws:sns:ap-south-1:<ACCOUNT_ID>:FurnishFusionOrderAlerts"
+    },
+    {
+      "Sid": "FurnishFusionS3ProductImages",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::<YOUR_S3_BUCKET_NAME>/products/*"
+    },
+    {
+      "Sid": "FurnishFusionS3ListBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::<YOUR_S3_BUCKET_NAME>",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": "products/*"
+        }
+      }
+    }
+  ]
+}
